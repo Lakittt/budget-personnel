@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Connexion{% endblock %}
+
+{% block public_content %}
+<h3 class="text-center mb-4">Connexion</h3>
+<form method="POST">
+    {% csrf_token %}
+    <div class="mb-4">
+        <label class="form-label fw-bold">Nom d'utilisateur</label>
+        <input type="text" name="username" class="form-control rounded-3" placeholder="Ex: amine_01" required>
+    </div>
+    <div class="mb-4">
+        <label class="form-label fw-bold">Mot de passe</label>
+        <input type="password" name="password" class="form-control rounded-3" placeholder="••••••••" required>
+    </div>
+    <button type="submit" class="btn btn-primary w-100 py-2 shadow-sm">Se connecter</button>
+</form>
+<div class="text-center mt-4">
+    <p class="small text-muted">Pas de compte ? <a href="{% url 'register' %}" class="text-primary fw-bold">Inscrivez-vous</a></p>
+    <p class="small"><a href="{% url 'password_reset' %}" class="text-muted">Mot de passe oublié ?</a></p>
+</div>
+{% endblock %}

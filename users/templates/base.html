@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BudgetPro - {% block title %}{% endblock %}</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --sidebar-width: 280px;
+            --primary: #4f46e5;
+            --primary-dark: #3730a3;
+            --bg-body: #f1f5f9;
+            --sidebar-bg: #0f172a;
+        }
+        
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--bg-body); 
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        
+        /* Premium Sidebar */
+        #sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            background: var(--sidebar-bg);
+            z-index: 1000;
+            transition: all 0.3s ease;
+            box-shadow: 10px 0 30px rgba(0,0,0,0.05);
+        }
+        
+        #content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            padding: 2rem 3rem;
+            transition: all 0.3s ease;
+        }
+        
+        /* Navigation Links Luxe */
+        .nav-link {
+            color: #94a3b8;
+            padding: 1rem 1.5rem;
+            margin: 0.5rem 1.2rem;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        
+        .nav-link:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .nav-link.active {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.3);
+        }
+        
+        /* Minimalist Top Bar */
+        .top-bar {
+            background: transparent;
+            padding: 1rem 0;
+            margin-bottom: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        /* Profile Widget */
+        .profile-pill {
+            background: white;
+            padding: 6px 6px 6px 18px;
+            border-radius: 100px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        /* Fluid Page Container */
+        .page-container {
+            animation: fadeIn 0.8s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); filter: blur(10px); }
+            to { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+
+        .card-luxe {
+            background: white;
+            border-radius: 30px;
+            border: none;
+            padding: 2rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .card-luxe:hover {
+            transform: translateY(-10px);
+        }
+
+        @media (max-width: 992px) {
+            #sidebar { transform: translateX(-100%); }
+            #content { margin-left: 0; padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    {% if user.is_authenticated %}
+    <!-- Layout Connecté -->
+    <nav id="sidebar">
+        <div class="p-4 mb-5 mt-2">
+            <h3 class="fw-bold text-white d-flex align-items-center gap-2">
+                <div class="bg-primary rounded-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                    <i class="bi bi-lightning-charge-fill fs-5"></i>
+                </div>
+                BudgetPro
+            </h3>
+        </div>
+        
+        <div class="d-flex flex-column gap-2">
+            <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                <i class="bi bi-grid-alt"></i> Dashboard
+            </a>
+            <a href="{% url 'add_account' %}" class="nav-link {% if request.resolver_match.url_name == 'add_account' %}active{% endif %}">
+                <i class="bi bi-plus-lg"></i> Nouveau Compte
+            </a>
+            <a href="{% url 'import_csv' %}" class="nav-link {% if request.resolver_match.url_name == 'import_csv' %}active{% endif %}">
+                <i class="bi bi-cloud-arrow-up"></i> Importation
+            </a>
+            <a href="{% url 'profile' %}" class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+                <i class="bi bi-person-circle"></i> Profil
+            </a>
+        </div>
+
+        <div class="position-absolute bottom-0 w-100 p-4">
+            <form action="{% url 'logout' %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-link nav-link text-danger w-100 border-0 p-0 d-flex align-items-center gap-3">
+                    <i class="bi bi-box-arrow-left"></i> Déconnexion
+                </button>
+            </form>
+        </div>
+    </nav>
+
+    <div id="content">
+        <div class="top-bar">
+            <div class="profile-pill">
+                <span class="fw-semibold text-muted">{{ user.username }}</span>
+                <div class="bg-primary rounded-circle text-white d-flex align-items-center justify-content-center fw-bold" style="width: 40px; height: 40px;">
+                    {{ user.username|first|upper }}
+                </div>
+            </div>
+        </div>
+
+        <div class="page-container">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show rounded-4 border-0 shadow-sm mb-4" role="alert">
+                        <i class="bi bi-check-circle-fill me-2"></i> {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    {% else %}
+    <!-- Layout Public -->
+    <div class="container d-flex align-items-center justify-content-center" style="min-height: 100vh;">
+        <div class="card card-custom p-5 shadow-lg" style="max-width: 500px; width: 100%; border-radius: 30px; border:none;">
+            <div class="text-center mb-4">
+                <h2 class="fw-bold text-primary"><i class="bi bi-lightning-charge-fill"></i> BudgetPro</h2>
+            </div>
+            {% block public_content %}{% endblock %}
+        </div>
+    </div>
+    {% endif %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
