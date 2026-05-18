@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>📊 Tableau de bord</h2>
+
+{% if not depenses and not revenus %}
+    <p>Aucune transaction pour le moment. Commencez par ajouter des dépenses ou revenus.</p>
+{% else %}
+<div style="display: flex; flex-wrap: wrap; gap: 2rem;">
+    <div style="flex: 1; min-width: 300px;">
+        <h3>Dépenses par catégorie</h3>
+        <canvas id="chartDepenses" style="max-height: 400px;"></canvas>
+        <ul>
+        {% for d in depenses %}
+            <li>{{ d.categorie__nom|default:"Sans catégorie" }} : {{ d.total }} €</li>
+        {% empty %}
+            <li>Aucune dépense</li>
+        {% endfor %}
+        </ul>
+    </div>
+    <div style="flex: 1; min-width: 300px;">
+        <h3>Revenus par catégorie</h3>
+        <canvas id="chartRevenus" style="max-height: 400px;"></canvas>
+        <ul>
+        {% for r in revenus %}
+            <li>{{ r.categorie__nom|default:"Sans catégorie" }} : {{ r.total }} €</li>
+        {% empty %}
+            <li>Aucun revenu</li>
+        {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endif %}
+
+{{ categories_depenses|json_script:"categoriesDep" }}
+{{ montants_depenses|json_script:"montantsDep" }}
+{{ categories_revenus|json_script:"categoriesRev" }}
+{{ montants_revenus|json_script:"montantsRev" }}
+
+<script>
+    // Récupération des données depuis les balises JSON
+    const categoriesDep = JSON.parse(document.getElementById('categoriesDep').textContent);
+    const montantsDep = JSON.parse(document.getElementById('montantsDep').textContent);
+    const categoriesRev = JSON.parse(document.getElementById('categoriesRev').textContent);
+    const montantsRev = JSON.parse(document.getElementById('montantsRev').textContent);
+
+    if (typeof Chart !== 'undefined') {
+        // Graphique dépenses
+        const canvasDep = document.getElementById('chartDepenses');
+        if (canvasDep && categoriesDep.length > 0 && montantsDep.length > 0) {
+            new Chart(canvasDep.getContext('2d'), {
+                type: 'pie',
+                data: {
+                    labels: categoriesDep,
+                    datasets: [{
+                        data: montantsDep,
+                        backgroundColor: ['#ff6384', '#36a2eb', '#ffce56', '#4bc0c0', '#9966ff', '#ff9f40']
+                    }]
+                }
+            });
+        }
+        // Graphique revenus
+        const canvasRev = document.getElementById('chartRevenus');
+        if (canvasRev && categoriesRev.length > 0 && montantsRev.length > 0) {
+            new Chart(canvasRev.getContext('2d'), {
+                type: 'pie',
+                data: {
+                    labels: categoriesRev,
+                    datasets: [{
+                        data: montantsRev,
+                        backgroundColor: ['#4bc0c0', '#ff9f40', '#ff6384', '#36a2eb', '#ffce56', '#9966ff']
+                    }]
+                }
+            });
+        }
+    }
+</script>
+{% endblock %}
