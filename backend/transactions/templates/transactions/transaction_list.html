@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Transactions{% endblock %}
+{% block page_title %}Transactions{% endblock %}
+{% block page_subtitle %}Gérez et filtrez toutes vos transactions{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="{% url 'transactions:transaction_create' %}" class="btn btn-luxe btn-luxe-primary btn-luxe-sm">
+        <i class="bi bi-plus-lg"></i> Nouvelle
+    </a>
+    <a href="{% url 'transactions:transaction_split_create' %}" class="btn btn-luxe btn-luxe-outline btn-luxe-sm">
+        <i class="bi bi-diagram-2"></i> Split
+    </a>
+    <a href="{% url 'transactions:export_csv' %}" class="btn btn-luxe btn-luxe-outline btn-luxe-sm">
+        <i class="bi bi-download"></i> Export CSV
+    </a>
+    <a href="{% url 'transactions:categorie_list' %}" class="btn btn-luxe btn-luxe-outline btn-luxe-sm">
+        <i class="bi bi-tags"></i> Catégories
+    </a>
+    <a href="{% url 'transactions:recurrence_list' %}" class="btn btn-luxe btn-luxe-outline btn-luxe-sm">
+        <i class="bi bi-arrow-repeat"></i> Récurrences
+    </a>
+</div>
+
+<div class="card-luxe mb-4">
+    <div class="card-body-custom">
+        <form method="get" class="form-luxe">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small">Recherche</label>
+                    <input type="text" name="q" class="form-control form-control-sm" value="{{ search_query }}" placeholder="Description, compte...">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small">Du</label>
+                    <input type="date" name="date_min" class="form-control form-control-sm" value="{{ date_min }}">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small">Au</label>
+                    <input type="date" name="date_max" class="form-control form-control-sm" value="{{ date_max }}">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small">Catégorie</label>
+                    <select name="categorie" class="form-select form-select-sm">
+                        <option value="">Toutes</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat.id }}" {% if selected_categorie == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.nom }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-1">
+                    <label class="form-label small">Type</label>
+                    <select name="type" class="form-select form-select-sm">
+                        <option value="">Tous</option>
+                        <option value="depense" {% if selected_type == "depense" %}selected{% endif %}>Dépense</option>
+                        <option value="revenu" {% if selected_type == "revenu" %}selected{% endif %}>Revenu</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small">Compte</label>
+                    <select name="compte" class="form-select form-select-sm">
+                        <option value="">Tous</option>
+                        {% for c in comptes %}
+                        <option value="{{ c.id }}" {% if selected_compte == c.id|stringformat:"s" %}selected{% endif %}>{{ c.nom }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-luxe btn-luxe-primary btn-luxe-sm w-100">
+                        <i class="bi bi-search"></i> Filtrer
+                    </button>
+                    <a href="{% url 'transactions:transaction_list' %}" class="btn btn-luxe btn-luxe-outline btn-luxe-sm">
+                        <i class="bi bi-x-lg"></i>
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card-luxe">
+    <div class="table-responsive">
+        <table class="table-luxe">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th>Compte</th>
+                    <th>Catégorie</th>
+                    <th>Type</th>
+                    <th class="text-end">Montant</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in transactions %}
+                <tr>
+                    <td class="text-nowrap">{{ t.date|date:"d/m/Y" }}</td>
+                    <td class="fw-medium">{{ t.description }}</td>
+                    <td>{{ t.compte.nom }}</td>
+                    <td>{{ t.categorie.nom|default:"-" }}</td>
+                    <td>
+                        {% if t.type == 'depense' %}
+                            <span class="badge-luxe badge-depense">Dépense</span>
+                        {% else %}
+                            <span class="badge-luxe badge-revenu">Revenu</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end fw-bold {% if t.type == 'revenu' %}text-success{% else %}text-danger{% endif %}">
+                        {% if t.type == 'revenu' %}+{% else %}-{% endif %}{{ t.montant }}
+                    </td>
+                    <td class="text-center">
+                        <div class="d-flex gap-1 justify-content-center">
+                            <a href="{% url 'transactions:transaction_edit' t.pk %}" class="btn btn-luxe btn-luxe-outline btn-luxe-sm" title="Modifier">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{% url 'transactions:transaction_delete' t.pk %}" class="btn btn-luxe btn-luxe-danger btn-luxe-sm" title="Supprimer">
+                                <i class="bi bi-trash3"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7">
+                        <div class="empty-state">
+                            <i class="bi bi-journal-text"></i>
+                            <h5>Aucune transaction</h5>
+                            <p class="text-muted small">Commencez par en créer une</p>
+                            <a href="{% url 'transactions:transaction_create' %}" class="btn btn-luxe btn-luxe-primary btn-luxe-sm mt-2">
+                                <i class="bi bi-plus-lg"></i> Nouvelle transaction
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Catégories{% endblock %}
+{% block page_title %}Catégories{% endblock %}
+{% block page_subtitle %}Gérez vos catégories de transactions{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-end mb-4">
+    <a href="{% url 'transactions:categorie_create' %}" class="btn btn-luxe btn-luxe-primary btn-luxe-sm">
+        <i class="bi bi-plus-lg"></i> Nouvelle catégorie
+    </a>
+</div>
+<div class="card-luxe">
+    <div class="table-responsive">
+        <table class="table-luxe">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Parent</th>
+                    <th>Mot-clé</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cat in categories %}
+                <tr>
+                    <td class="fw-medium">{{ cat.nom }}</td>
+                    <td>{{ cat.parent.nom|default:"-" }}</td>
+                    <td><code class="small">{{ cat.mot_cle|default:"-" }}</code></td>
+                    <td class="text-center">
+                        <div class="d-flex gap-1 justify-content-center">
+                            <a href="{% url 'transactions:categorie_edit' cat.pk %}" class="btn btn-luxe btn-luxe-outline btn-luxe-sm" title="Modifier">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{% url 'transactions:categorie_delete' cat.pk %}" class="btn btn-luxe btn-luxe-danger btn-luxe-sm" title="Supprimer">
+                                <i class="bi bi-trash3"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">
+                        <div class="empty-state">
+                            <i class="bi bi-tags"></i>
+                            <h5>Aucune catégorie</h5>
+                            <p class="text-muted small">Créez votre première catégorie</p>
+                            <a href="{% url 'transactions:categorie_create' %}" class="btn btn-luxe btn-luxe-primary btn-luxe-sm mt-2">
+                                <i class="bi bi-plus-lg"></i> Créer
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

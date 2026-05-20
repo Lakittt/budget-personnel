@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Récurrences{% endblock %}
+{% block page_title %}Transactions récurrentes{% endblock %}
+{% block page_subtitle %}Gérez vos transactions automatiques{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="{% url 'transactions:recurrence_create' %}" class="btn btn-luxe btn-luxe-primary btn-luxe-sm">
+        <i class="bi bi-plus-lg"></i> Nouvelle récurrence
+    </a>
+    <a href="{% url 'transactions:generate_recurrences' %}" class="btn btn-luxe btn-luxe-outline btn-luxe-sm">
+        <i class="bi bi-lightning"></i> Générer maintenant
+    </a>
+    <a href="{% url 'transactions:transaction_list' %}" class="btn btn-luxe btn-luxe-outline btn-luxe-sm">
+        <i class="bi bi-list-ul"></i> Voir transactions
+    </a>
+</div>
+
+<div class="card-luxe">
+    <div class="table-responsive">
+        <table class="table-luxe">
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th>Compte</th>
+                    <th>Catégorie</th>
+                    <th>Montant</th>
+                    <th>Fréquence</th>
+                    <th>Prochaine date</th>
+                    <th class="text-center">Active</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in recurrences %}
+                <tr>
+                    <td class="fw-medium">{{ r.description }}</td>
+                    <td>{{ r.compte.nom }}</td>
+                    <td>{{ r.categorie.nom|default:"-" }}</td>
+                    <td class="fw-bold {% if r.type == 'revenu' %}text-success{% else %}text-danger{% endif %}">
+                        {{ r.montant }} <small class="text-muted fw-normal">{{ r.type }}</small>
+                    </td>
+                    <td><span class="badge-luxe" style="background:#eef2ff;color:#4f46e5;">{{ r.get_frequence_display }}</span></td>
+                    <td>{{ r.prochaine_date|date:"d/m/Y" }}</td>
+                    <td class="text-center">
+                        {% if r.active %}
+                            <span class="badge-luxe badge-credit"><i class="bi bi-check-circle"></i> Active</span>
+                        {% else %}
+                            <span class="badge-luxe badge-debit"><i class="bi bi-x-circle"></i> Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-center">
+                        <div class="d-flex gap-1 justify-content-center">
+                            <a href="{% url 'transactions:recurrence_edit' r.pk %}" class="btn btn-luxe btn-luxe-outline btn-luxe-sm" title="Modifier">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{% url 'transactions:recurrence_delete' r.pk %}" class="btn btn-luxe btn-luxe-danger btn-luxe-sm" title="Supprimer">
+                                <i class="bi bi-trash3"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8">
+                        <div class="empty-state">
+                            <i class="bi bi-arrow-repeat"></i>
+                            <h5>Aucune récurrence</h5>
+                            <p class="text-muted small">Créez votre première transaction récurrente</p>
+                            <a href="{% url 'transactions:recurrence_create' %}" class="btn btn-luxe btn-luxe-primary btn-luxe-sm mt-2">
+                                <i class="bi bi-plus-lg"></i> Créer
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

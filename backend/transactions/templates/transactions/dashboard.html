@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Analyse{% endblock %}
+{% block page_title %}Analyse financière{% endblock %}
+{% block page_subtitle %}Visualisez vos dépenses et revenus par catégorie{% endblock %}
+{% block content %}
+{% if not depenses and not revenus %}
+<div class="card-luxe p-5 text-center">
+    <i class="bi bi-bar-chart-line" style="font-size:4rem;color:var(--text-muted);opacity:0.3;"></i>
+    <h5 class="mt-3 text-muted">Aucune donnée pour le moment</h5>
+    <p class="text-muted small">Ajoutez des transactions pour voir les graphiques</p>
+    <a href="{% url 'transactions:transaction_create' %}" class="btn btn-luxe btn-luxe-primary btn-luxe-sm mt-2">
+        <i class="bi bi-plus-lg"></i> Nouvelle transaction
+    </a>
+</div>
+{% else %}
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card-luxe p-4">
+            <h6 class="fw-bold mb-3"><i class="bi bi-arrow-down-circle text-danger me-2"></i>Dépenses par catégorie</h6>
+            <canvas id="chartDepenses" style="max-height:350px;"></canvas>
+            <div class="mt-3">
+                {% for d in depenses %}
+                <div class="d-flex justify-content-between align-items-center py-1 small">
+                    <span>{{ d.categorie__nom|default:"Sans catégorie" }}</span>
+                    <span class="fw-bold text-danger">{{ d.total }} MAD</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card-luxe p-4">
+            <h6 class="fw-bold mb-3"><i class="bi bi-arrow-up-circle text-success me-2"></i>Revenus par catégorie</h6>
+            <canvas id="chartRevenus" style="max-height:350px;"></canvas>
+            <div class="mt-3">
+                {% for r in revenus %}
+                <div class="d-flex justify-content-between align-items-center py-1 small">
+                    <span>{{ r.categorie__nom|default:"Sans catégorie" }}</span>
+                    <span class="fw-bold text-success">{{ r.total }} MAD</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{{ categories_depenses|json_script:"categoriesDep" }}
+{{ montants_depenses|json_script:"montantsDep" }}
+{{ categories_revenus|json_script:"categoriesRev" }}
+{{ montants_revenus|json_script:"montantsRev" }}
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const colors = ['#6366f1','#ef4444','#f59e0b','#10b981','#8b5cf6','#ec4899','#06b6d4','#f97316'];
+    const catDep = JSON.parse(document.getElementById('categoriesDep')?.textContent || '[]');
+    const montDep = JSON.parse(document.getElementById('montantsDep')?.textContent || '[]');
+    const catRev = JSON.parse(document.getElementById('categoriesRev')?.textContent || '[]');
+    const montRev = JSON.parse(document.getElementById('montantsRev')?.textContent || '[]');
+
+    if (typeof Chart !== 'undefined') {
+        const canvasDep = document.getElementById('chartDepenses');
+        if (canvasDep && catDep.length > 0 && montDep.length > 0) {
+            new Chart(canvasDep.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: catDep,
+                    datasets: [{
+                        data: montDep,
+                        backgroundColor: colors.slice(0, catDep.length),
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { padding: 16, usePointStyle: true }
+                        }
+                    }
+                }
+            });
+        }
+        const canvasRev = document.getElementById('chartRevenus');
+        if (canvasRev && catRev.length > 0 && montRev.length > 0) {
+            new Chart(canvasRev.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: catRev,
+                    datasets: [{
+                        data: montRev,
+                        backgroundColor: colors.slice(0, catRev.length),
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { padding: 16, usePointStyle: true }
+                        }
+                    }
+                }
+            });
+        }
+    }
+});
+</script>
+{% endblock %}

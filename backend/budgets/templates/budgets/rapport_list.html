@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}Rapports{% endblock %}
+{% block page_title %}Rapports financiers{% endblock %}
+{% block page_subtitle %}Générez et exportez vos rapports périodiques{% endblock %}
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card text-center">
+            <div class="stat-icon mx-auto mb-3" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;width:56px;height:56px;border-radius:14px;font-size:1.3rem;">
+                <i class="bi bi-calendar-month"></i>
+            </div>
+            <h6 class="fw-bold">Rapport mensuel</h6>
+            <p class="small text-muted mb-3">Synthèse du mois en cours</p>
+            <a href="{% url 'budgets:rapport_generer' 'mensuel' %}" class="btn btn-luxe btn-luxe-primary btn-luxe-sm w-100">
+                <i class="bi bi-plus-lg"></i> Générer
+            </a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card text-center">
+            <div class="stat-icon mx-auto mb-3" style="background:linear-gradient(135deg,#10b981,#059669);color:#fff;width:56px;height:56px;border-radius:14px;font-size:1.3rem;">
+                <i class="bi bi-calendar3"></i>
+            </div>
+            <h6 class="fw-bold">Rapport trimestriel</h6>
+            <p class="small text-muted mb-3">Synthèse des 3 derniers mois</p>
+            <a href="{% url 'budgets:rapport_generer' 'trimestriel' %}" class="btn btn-luxe btn-luxe-success btn-luxe-sm w-100">
+                <i class="bi bi-plus-lg"></i> Générer
+            </a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card text-center">
+            <div class="stat-icon mx-auto mb-3" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;width:56px;height:56px;border-radius:14px;font-size:1.3rem;">
+                <i class="bi bi-calendar-check"></i>
+            </div>
+            <h6 class="fw-bold">Rapport annuel</h6>
+            <p class="small text-muted mb-3">Synthèse de l'année en cours</p>
+            <a href="{% url 'budgets:rapport_generer' 'annuel' %}" class="btn btn-luxe btn-luxe-outline btn-luxe-sm w-100">
+                <i class="bi bi-plus-lg"></i> Générer
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card-luxe">
+    <div class="card-header-custom d-flex justify-content-between">
+        <span><i class="bi bi-file-text me-2 text-primary"></i>Rapports générés</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table-luxe">
+            <thead>
+                <tr>
+                    <th>Période</th>
+                    <th>Date de génération</th>
+                    <th>Total revenus</th>
+                    <th>Total dépenses</th>
+                    <th>Solde</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in rapports %}
+                <tr>
+                    <td><span class="badge-luxe" style="background:#eef2ff;color:#4f46e5;">{{ r.get_periode_display }}</span></td>
+                    <td>{{ r.date_creation|date:"d/m/Y H:i" }}</td>
+                    <td class="text-success fw-bold">{{ r.donnees.total_revenus|default:"0" }} MAD</td>
+                    <td class="text-danger fw-bold">{{ r.donnees.total_depenses|default:"0" }} MAD</td>
+                    <td class="fw-bold {% if r.donnees.solde >= 0 %}text-success{% else %}text-danger{% endif %}">
+                        {{ r.donnees.solde|default:"0" }} MAD
+                    </td>
+                    <td class="text-center">
+                        <div class="d-flex gap-1 justify-content-center">
+                            <a href="{% url 'budgets:rapport_export_csv' r.pk %}" class="btn btn-luxe btn-luxe-success btn-luxe-sm" title="Export CSV">
+                                <i class="bi bi-filetype-csv"></i>
+                            </a>
+                            <a href="{% url 'budgets:rapport_export_pdf' r.pk %}" class="btn btn-luxe btn-luxe-danger btn-luxe-sm" title="Export PDF">
+                                <i class="bi bi-filetype-pdf"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6">
+                        <div class="empty-state">
+                            <i class="bi bi-file-text"></i>
+                            <h5>Aucun rapport généré</h5>
+                            <p class="text-muted small">Cliquez sur "Générer" pour créer un rapport</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

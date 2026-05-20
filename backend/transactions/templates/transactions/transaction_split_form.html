@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Transaction split{% endblock %}
+{% block page_title %}Transaction avec répartition{% endblock %}
+{% block page_subtitle %}Ventilez une dépense sur plusieurs catégories{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card-luxe p-4 mb-4">
+            <div class="d-flex align-items-start gap-3 p-3 rounded-4 mb-4" style="background:#fefce8;border:1px solid #fde68a;">
+                <i class="bi bi-info-circle-fill text-warning fs-4 flex-shrink-0 mt-1"></i>
+                <div>
+                    <h6 class="fw-bold mb-1">Transaction avec répartition</h6>
+                    <p class="mb-0 small text-muted">Créez une transaction principale et répartissez son montant sur plusieurs catégories.</p>
+                </div>
+            </div>
+
+            <form method="post" class="form-luxe">
+                {% csrf_token %}
+                <h6 class="fw-bold mb-3"><i class="bi bi-file-text me-2 text-primary"></i>Transaction principale</h6>
+                <div class="row g-4 mb-4">
+                    {% for field in form %}
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">{{ field.label }}</label>
+                            {{ field }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <hr class="my-4">
+                <h6 class="fw-bold mb-3"><i class="bi bi-diagram-2 me-2 text-primary"></i>Répartition (splits)</h6>
+
+                <div class="table-responsive">
+                    <table class="table-luxe">
+                        <thead>
+                            <tr>
+                                <th>Catégorie</th>
+                                <th>Montant</th>
+                                <th class="text-center">Supprimer</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for split_form in formset %}
+                            <tr>
+                                <td>{{ split_form.categorie }}</td>
+                                <td>{{ split_form.montant }}</td>
+                                <td class="text-center">{{ split_form.DELETE }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {{ formset.management_form }}
+
+                <div class="d-flex gap-3 mt-4">
+                    <button type="submit" class="btn btn-luxe btn-luxe-primary">
+                        <i class="bi bi-check-lg"></i> Enregistrer
+                    </button>
+                    <a href="{% url 'transactions:transaction_list' %}" class="btn btn-luxe btn-luxe-outline">
+                        <i class="bi bi-x-lg"></i> Annuler
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

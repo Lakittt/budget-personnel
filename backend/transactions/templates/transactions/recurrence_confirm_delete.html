@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Supprimer{% endblock %}
+{% block page_title %}Confirmer la suppression{% endblock %}
+{% block page_subtitle %}{{ recurrence.description }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card-luxe p-4 text-center">
+            <div class="mx-auto mb-3 rounded-circle d-flex align-items-center justify-content-center" style="width:64px;height:64px;background:#fee2e2;">
+                <i class="bi bi-exclamation-triangle text-danger fs-2"></i>
+            </div>
+            <h5 class="fw-bold mb-2">Supprimer "{{ recurrence.description }}" ?</h5>
+            <p class="text-muted small mb-3">Cela supprimera le modèle récurrent mais pas les transactions déjà générées.</p>
+            <form method="post">
+                {% csrf_token %}
+                <div class="d-flex gap-3 justify-content-center">
+                    <button type="submit" class="btn btn-luxe btn-luxe-danger">
+                        <i class="bi bi-trash3"></i> Confirmer
+                    </button>
+                    <a href="{% url 'transactions:recurrence_list' %}" class="btn btn-luxe btn-luxe-outline">
+                        <i class="bi bi-x-lg"></i> Annuler
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
